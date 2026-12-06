@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Serba Tool</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Roboto,system-ui,sans-serif;background:var(--bg);color:var(--on);transition:background .3s}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px;display:flex;align-items:center;gap:12px}
+header h1{font-size:22px;font-weight:500;margin:0;flex:1}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--s1);color:var(--on);font-size:20px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.tc{background:var(--s1);border-radius:28px;padding:18px;cursor:pointer;border:0;text-align:left;color:inherit;font:inherit}
+.tc:hover{background:var(--s2)}
+.tc .ic{width:52px;height:52px;border-radius:18px;background:var(--pc);display:grid;place-items:center;font-size:26px;margin-bottom:12px}
+.tc:nth-child(even) .ic{background:var(--sc)}
+.tc b{display:block;font-weight:500}
+.tc small{color:var(--onv);line-height:1.3;display:block;margin-top:2px}
+.sw{display:flex;gap:10px;margin:4px 0 20px;flex-wrap:wrap;align-items:center}
+.sw span{color:var(--onv);font-size:14px;margin-right:4px}
+.dot{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.dot.on{border-color:var(--on)}
+.card{background:var(--s1);border-radius:28px;padding:20px;margin-bottom:12px;overflow-x:auto}
+.card h3{margin:0 0 8px;font-weight:500;font-size:18px}
+.card.err{background:var(--errc);color:var(--onerr)}
+input[type=text],input:not([type]),textarea,select{width:100%;background:var(--bg);color:var(--on);border:1px solid var(--ol);border-radius:16px;padding:14px 16px;font:inherit;outline:0}
+input:focus,textarea:focus,select:focus{border:2px solid var(--p);padding:13px 15px}
+textarea{resize:vertical;font-family:ui-monospace,monospace;font-size:14px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button.fill,button.tonal,a.tonal{border:0;border-radius:100px;padding:12px 24px;font:500 15px Roboto,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.fill{background:var(--p);color:var(--onp)}
+.tonal{background:var(--sc);color:var(--onsc)}
+.fill:active,.tonal:active{filter:brightness(.9)}
+.chip{display:inline-block;border-radius:10px;padding:3px 12px;font-size:13px;background:var(--sc);color:var(--onsc);margin:2px 4px 2px 0}
+.chip.good{background:var(--okc);color:var(--onok)}.chip.warn{background:var(--wc);color:var(--onw)}.chip.bad{background:var(--errc);color:var(--onerr)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--s2);vertical-align:top;word-break:break-word}
+td:first-child{color:var(--onv);white-space:nowrap;padding-right:14px}
+.flag{padding:10px 14px;border-radius:16px;margin:6px 0;font-size:14px}
+.flag.good{background:var(--okc);color:var(--onok)}.flag.warn{background:var(--wc);color:var(--onw)}.flag.bad{background:var(--errc);color:var(--onerr)}
+.drop{display:block;border:2px dashed var(--ol);border-radius:24px;padding:36px 16px;text-align:center;cursor:pointer;color:var(--onv)}
+.load{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--pc),var(--p),var(--pc));background-size:200%;animation:l 1s linear infinite}
+@keyframes l{to{background-position:-200%}}
+pre{white-space:pre-wrap;word-break:break-all;font-size:13px;margin:0}
+iframe{width:100%;height:320px;border:1px solid var(--ol);border-radius:16px;background:#fff;margin-top:10px}
+.muted{color:var(--onv);font-size:14px}
+label.k{display:flex;align-items:center;gap:8px;margin:6px 0}
+.v{font-size:20px;font-weight:500;margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--e:cubic-bezier(.2,0,0,1);--es:cubic-bezier(.05,.7,.1,1)}
+.tc,.fill,.tonal,.ib,.drop{position:relative;overflow:hidden;transition:border-radius .35s var(--e),background-color .25s,filter .2s}
+.rip{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;transform:scale(0);animation:rip .65s var(--es) forwards}
+@keyframes rip{from{transform:scale(0);opacity:.2}to{transform:scale(1);opacity:0}}
+.fill:hover,.tonal:hover,.ib:hover{filter:brightness(1.08)}
+.fill:active,.tonal:active{border-radius:14px}.ib:active{border-radius:14px}.tc:active{border-radius:16px}
+.ib{display:grid;place-items:center;padding:0}
+.logo{display:grid;place-items:center;width:44px;height:44px;border-radius:16px;background:var(--pc);color:var(--onpc)}
+.logo[hidden],#back[hidden]{display:none}
+#back:not([hidden]){animation:pop .4s var(--es)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.tc .ic{border-radius:18px;color:var(--onpc);transition:border-radius .4s var(--e),transform .4s var(--e)}
+.tc:nth-child(even) .ic{color:var(--onsc)}
+.tc:hover .ic{border-radius:50%;transform:rotate(-6deg) scale(1.06)}
+.tc{animation:up .55s var(--es) both;animation-delay:calc(var(--i)*40ms)}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+#app.fwd{animation:fwd .45s var(--es)}#app.bck{animation:bck .45s var(--es)}
+@keyframes fwd{from{opacity:0;transform:translateX(36px)}}
+@keyframes bck{from{opacity:0;transform:translateX(-36px)}}
+#out>.card{animation:up .45s var(--es) both}
+.flag{animation:up .4s var(--es) both}
+.flag:nth-child(2){animation-delay:.04s}.flag:nth-child(3){animation-delay:.08s}.flag:nth-child(4){animation-delay:.12s}.flag:nth-child(5){animation-delay:.16s}
+.dot{transition:transform .35s var(--e),border-color .25s}.dot.on{transform:scale(1.18)}.dot:hover{transform:scale(1.1)}
+.card,.tc,.chip,.flag{transition:background-color .35s,color .35s}
+</style>
+</head>
+<body>
+<header><button class="ib" id="back" hidden aria-label="Kembali"></button><span class="logo" id="lg"></span><h1 id="ttl">Serba Tool</h1><button class="ib" id="mode" aria-label="Ganti mode terang/gelap"></button></header>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chip=(t,k='')=>`<span class="chip ${k}">${esc(t)}</span>`;
+const flag=(k,t)=>`<div class="flag ${k}">${esc(t)}</div>`;
+const kv=r=>'<table>'+r.filter(x=>x[1]).map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')+'</table>';
+const copyTxt=t=>navigator.clipboard.writeText(t);
+const vt=u=>`<a class="tonal" target="_blank" rel="noopener" href="${u}">Cek di VirusTotal</a>`;
+
+/* ===== Tema Material You (palet tonal dari warna dasar) ===== */
+const seeds=[265,150,25,200,330,45];
+let hue=+(localStorage.getItem('hue')||265),dark=localStorage.getItem('dark')?localStorage.getItem('dark')=='1':matchMedia('(prefers-color-scheme:dark)').matches;
+function theme(){
+ const h=hue,d=dark,H=(a,s,l)=>`hsl(${(a+360)%360} ${s}% ${l}%)`,v={
+  p:d?H(h,70,80):H(h,55,38),onp:d?H(h,60,15):'#fff',pc:d?H(h,45,25):H(h,80,90),onpc:d?H(h,80,90):H(h,70,12),
+  sc:d?H(h+30,20,28):H(h+30,35,88),onsc:d?H(h+30,30,88):H(h+30,30,14),
+  bg:d?H(h,15,9):H(h,30,98),s1:d?H(h,12,14):H(h,25,94),s2:d?H(h,12,19):H(h,25,90),
+  on:d?H(h,15,90):H(h,15,10),onv:d?H(h,10,72):H(h,10,35),ol:d?H(h,8,45):H(h,8,60),
+  errc:d?'#8c1d18':'#f9dedc',onerr:d?'#f9dedc':'#410e0b',okc:d?'#1e4620':'#d8f0d4',onok:d?'#d8f0d4':'#0c2d0e',wc:d?'#5a4300':'#ffefc2',onw:d?'#ffefc2':'#3b2c00'};
+ for(const k in v)document.documentElement.style.setProperty('--'+k,v[k]);
+ document.documentElement.style.colorScheme=d?'dark':'light';
+}
+$('#mode').onclick=()=>{dark=!dark;localStorage.setItem('dark',dark?1:0);theme()};
+
+/* ===== Helper jaringan ===== */
+const normUrl=s=>/^https?:\/\//i.test(s)?s:'https://'+s;
+const host=s=>new URL(normUrl(s)).hostname;
+const doh=(n,t)=>fetch(`https://dns.google/resolve?name=${encodeURIComponent(n)}&type=${t}`).then(r=>r.json());
+async function api(mode,url){
+ let r;try{r=await fetch(`/api/fetch?mode=${mode}&url=${encodeURIComponent(url)}`)}catch{throw Error('Backend tidak terjangkau. Tool ini butuh deploy ke Cloudflare Pages (folder functions/).')}
+ if(!(r.headers.get('content-type')||'').includes('json'))throw Error('Backend tidak aktif. Deploy ke Cloudflare Pages beserta folder functions/.');
+ const j=await r.json();if(j.error)throw Error(j.error);return j;
+}
+function single(root,o,fn){
+ root.innerHTML=`<div class="card">${o.multi?`<textarea id="in" rows="${o.rows||8}" placeholder="${o.ph}"></textarea>`:`<input id="in" placeholder="${o.ph}" autocapitalize="off" spellcheck="false">`}<div class="row"><button class="fill" id="go">${o.btn}</button></div></div><div id="out"></div>`;
+ const i=root.querySelector('#in'),out=root.querySelector('#out');
+ const run=async()=>{const v=i.value.trim();if(!v)return;out.innerHTML='<div class="card"><div class="load"></div></div>';try{out.innerHTML=await fn(v)}catch(e){out.innerHTML=`<div class="card err">${esc(e.message)}</div>`}};
+ root.querySelector('#go').onclick=run;if(!o.multi)i.onkeydown=e=>e.key==='Enter'&&run();
+}
+
+/* ===== Skor link mencurigakan ===== */
+const SHORT=/^(bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|cutt\.ly|rb\.gy|s\.id|shorturl\.at|ow\.ly|t\.ly|linktr\.ee|bitly\.com)$/;
+const TLD=/\.(zip|top|xyz|click|link|gq|tk|ml|cf|ga|work|rest|country|support|icu|cyou|buzz|mov|monster|sbs)$/;
+const BRANDS=['google','paypal','facebook','instagram','whatsapp','tiktok','shopee','tokopedia','bca','bri','mandiri','dana','gopay','ovo','apple','microsoft','netflix','binance','telegram','lazada'];
+const KW=['login','signin','verify','verifikasi','secure','account','update','bank','wallet','confirm','password','gift','free','claim','otp','hadiah','akun'];
+function linkScore(raw){
+ const f=[];let s=0,u;const add=(n,k,t)=>{s+=n;f.push([k,t])};
+ try{u=new URL(normUrl(raw))}catch{return{s:9,f:[['bad','URL tidak valid']],v:'Tinggi'}}
+ const h=u.hostname.toLowerCase(),lab=h.split('.'),reg=lab.slice(-2).join('.');
+ if(u.protocol!=='https:')add(1,'warn','Tidak memakai HTTPS');
+ if(/^\d+\.\d+\.\d+\.\d+$/.test(h)||h.includes(':'))add(3,'bad','Domain berupa alamat IP');
+ if(h.includes('xn--'))add(2,'bad','Domain punycode (bisa menyamar jadi huruf mirip)');
+ if(raw.includes('@'))add(3,'bad','Mengandung karakter @ (menyembunyikan tujuan asli)');
+ if(lab.length>=5)add(1,'warn','Terlalu banyak subdomain');
+ if(raw.length>100)add(1,'warn','URL sangat panjang');
+ if(SHORT.test(h))add(1,'warn','Pemendek link: tujuan asli disembunyikan');
+ if(TLD.test(h))add(2,'bad','Ekstensi domain sering disalahgunakan');
+ if((h.match(/-/g)||[]).length>=3)add(1,'warn','Banyak tanda hubung di domain');
+ if(u.port&&!['80','443'].includes(u.port))add(1,'warn','Port tidak standar: '+u.port);
+ const kw=KW.filter(k=>(h+u.pathname).toLowerCase().includes(k)).slice(0,3);
+ if(kw.length)add(kw.length,'warn','Kata pancingan: '+kw.join(', '));
+ const br=BRANDS.find(b=>h.includes(b)&&!reg.startsWith(b+'.'));
+ if(br)add(3,'bad','Memakai nama merek "'+br+'" tapi bukan domain resminya');
+ if(!f.length)f.push(['good','Tidak ada tanda mencurigakan yang terdeteksi']);
+ return{s,f,v:s<2?'Rendah':s<5?'Sedang':'Tinggi',u};
+}
+const vcls=v=>v=='Rendah'?'good':v=='Sedang'?'warn':'bad';
+
+/* ===== Daftar tool ===== */
+const T=[
+{id:'bypass',ic:'link',t:'Sfl Bypass',d:'Buka tujuan akhir shortlink',init(r){
+ single(r,{ph:'Tempel shortlink, mis. bit.ly/abc',btn:'Buka tujuan akhir'},async v=>{
+  const j=await api('redirect',normUrl(v));
+  return `<div class="card"><h3>Jalur redirect</h3>${j.chain.map((c,i)=>`<div class="flag ${i==j.chain.length-1?'good':''}">${chip(c.status,c.status>=300&&c.status<400?'':'good')}${esc(c.url)}</div>`).join('')}
+  <p class="muted">Tujuan akhir:</p><p><b style="word-break:break-all">${esc(j.final)}</b></p>
+  <div class="row"><a class="fill" target="_blank" rel="noopener noreferrer" href="${esc(j.final)}">Buka</a><button class="tonal" onclick="copyTxt('${esc(j.final)}')">Salin</button></div>
+  <p class="muted">Mengikuti redirect HTTP dan meta refresh. Halaman yang butuh captcha atau hitung mundur tidak bisa dilewati.</p></div>`})}},
+{id:'clone',ic:'doc',t:'Clone Web',d:'Simpan halaman jadi file HTML',init(r){
+ single(r,{ph:'URL halaman, mis. example.com',btn:'Ambil halaman'},async v=>{
+  const j=await api('html',normUrl(v));let b=j.body;const base=`<base href="${j.final}">`;
+  b=/<head[^>]*>/i.test(b)?b.replace(/<head[^>]*>/i,m=>m+base):base+b;
+  window._clone={b,n:host(v)+'.html'};
+  return `<div class="card"><h3>${esc(host(v))}</h3>${kv([['Status',j.status],['Tipe',j.type],['Ukuran',(b.length/1024).toFixed(1)+' KB']])}
+  <div class="row"><button class="fill" onclick="const c=window._clone,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c.b],{type:'text/html'}));a.download=c.n;a.click()">Unduh HTML</button></div>
+  <iframe sandbox srcdoc="${esc(b)}"></iframe>
+  <p class="muted">Hanya HTML halaman itu. Gambar, CSS, dan JS tetap dimuat dari situs aslinya lewat tag base. Gunakan untuk situs milik sendiri atau yang diizinkan.</p></div>`})}},
+{id:'ip',ic:'pin',t:'Cek IP Web',d:'IP dan lokasi server domain',init(r){
+ single(r,{ph:'Domain atau URL, mis. cloudflare.com',btn:'Cek IP'},async v=>{
+  const h=host(v);let ips=[];
+  if(/^[\d.]+$|:/.test(h))ips=[h];else for(const [t,n] of [['A',1],['AAAA',28]])((await doh(h,t)).Answer||[]).filter(a=>a.type==n).forEach(a=>ips.push(a.data));
+  if(!ips.length)throw Error('IP tidak ditemukan untuk '+h);
+  const x=await Promise.all(ips.map(ip=>fetch('https://ipwho.is/'+ip).then(r=>r.json()).catch(()=>({}))));
+  return `<div class="card"><h3>${esc(h)}</h3>${x.map((i,k)=>`<p class="v">${esc(ips[k])}</p>`+kv([['Negara',i.country&&i.country+(i.country_code?' ('+i.country_code+')':'')],['Wilayah',[i.city,i.region].filter(Boolean).join(', ')],['ISP',i.connection?.isp],['Organisasi',i.connection?.org],['ASN',i.connection?.asn&&'AS'+i.connection.asn],['Zona waktu',i.timezone?.id]])).join('')}</div>`})}},
+{id:'dns',ic:'dns',t:'Cek DNS Web',d:'A, MX, NS, TXT, dan lainnya',init(r){
+ single(r,{ph:'Domain, mis. google.com',btn:'Cek DNS'},async v=>{
+  const h=host(v),ty=['A','AAAA','CNAME','MX','NS','TXT','SOA','CAA'];
+  const res=await Promise.all(ty.map(t=>doh(h,t)));
+  const rows=res.flatMap((j,i)=>(j.Answer||[]).filter(a=>a.type!=5||ty[i]=='CNAME'||true).map(a=>`<tr><td>${ty[i]}</td><td>${a.TTL}s</td><td>${esc(a.data)}</td></tr>`));
+  return `<div class="card"><h3>${esc(h)}</h3>${rows.length?'<table>'+rows.join('')+'</table>':'<p class="muted">Tidak ada record.</p>'}</div>`})}},
+{id:'email',ic:'mail',t:'Analisis Email',d:'Periksa header dan isi email',init(r){
+ single(r,{ph:'Tempel email mentah (Show original / View source): header + isi',btn:'Analisis',multi:1,rows:10},async v=>{
+  const i=v.search(/\r?\n\r?\n/),head=i<0?v:v.slice(0,i),body=i<0?'':v.slice(i),h={};
+  head.replace(/\r?\n[ \t]+/g,' ').split(/\r?\n/).forEach(l=>{const m=l.match(/^([\w-]+):\s*(.*)$/);if(m)(h[m[1].toLowerCase()]??=[]).push(m[2])});
+  const g=k=>h[k]?.[0]||'',dm=s=>((s||'').match(/@([\w.-]+)/)||[])[1]?.toLowerCase(),same=(a,b)=>!a||!b||a==b||a.endsWith('.'+b)||b.endsWith('.'+a);
+  const from=g('from'),fd=dm(from),rp=dm(g('return-path')),rt=dm(g('reply-to'));
+  const auth=(h['authentication-results']||[]).join(' ')+' '+g('received-spf');
+  const res=k=>(auth.match(new RegExp(k+'=(\\w+)','i'))||[])[1]||(k=='spf'?(g('received-spf').match(/^(\w+)/)||[])[1]:'');
+  const F=[];
+  for(const k of ['spf','dkim','dmarc']){const x=(res(k)||'').toLowerCase();F.push(x=='pass'?['good',k.toUpperCase()+': lolos']:x?['bad',k.toUpperCase()+': '+x]:['warn',k.toUpperCase()+': tidak ada informasi']);}
+  if(!same(fd,rp))F.push(['bad','Domain From ('+fd+') berbeda dengan Return-Path ('+rp+')']);
+  if(!same(fd,rt))F.push(['bad','Reply-To ('+rt+') mengarah ke domain lain dari From']);
+  const nm=(from.match(/^"?([^"<]*)"?\s*</)||[])[1]||'';if(nm.includes('@')&&dm(nm)!=fd)F.push(['bad','Nama pengirim menampilkan email berbeda dari alamat asli']);
+  if(/segera|urgent|verifikasi|diblokir|akun anda|hadiah|menang|kata sandi|password|suspend|verify|immediately|expire/i.test(g('subject')+body.slice(0,5000)))F.push(['warn','Bahasa mendesak atau memancing ditemukan']);
+  const at=[...v.matchAll(/filename\*?="?([^";\r\n]+)/gi)].map(m=>m[1]);
+  at.forEach(a=>F.push(/\.(exe|scr|bat|cmd|ps1|vbs|js|jar|msi|apk|lnk|hta|iso|html?)$/i.test(a)?['bad','Lampiran berbahaya: '+a]:['warn','Lampiran: '+a]));
+  const urls=[...new Set((body.match(/https?:\/\/[^\s"'<>)\]]+/g)||[]))].slice(0,15).map(u=>({u,...linkScore(u)}));
+  const hops=(h.received||[]).slice().reverse().map(x=>(x.match(/\[([\da-f.:]+)\]/i)||[])[1]).filter(Boolean);
+  if(F.every(x=>x[0]=='good'))F.push(['good','Tidak ada tanda bahaya besar pada header']);
+  return `<div class="card"><h3>Ringkasan</h3>${kv([['Dari',from],['Subjek',g('subject')],['Tanggal',g('date')],['Return-Path',g('return-path')],['Reply-To',g('reply-to')],['Message-ID',g('message-id')],['Jumlah hop',(h.received||[]).length],['IP asal (urutan)',hops.join(' › ')]])}</div>
+  <div class="card"><h3>Temuan</h3>${F.map(x=>flag(...x)).join('')}</div>
+  ${urls.length?`<div class="card"><h3>Link di dalam email</h3>${urls.map(x=>`<div class="flag ${vcls(x.v)}">${chip(x.v,vcls(x.v))}${esc(x.u)}</div>`).join('')}</div>`:''}
+  <p class="muted">Penilaian berbasis heuristik. Bukan jaminan aman atau tidak.</p>`})}},
+{id:'link',ic:'shield',t:'Cek Link',d:'Deteksi link mencurigakan',init(r){
+ single(r,{ph:'Tempel link yang ingin diperiksa',btn:'Periksa link'},async v=>{
+  const a=linkScore(v);
+  return `<div class="card"><p class="v">Risiko ${chip(a.v,vcls(a.v))}</p><p class="muted" style="word-break:break-all">${esc(v)}</p>${a.f.map(x=>flag(...x)).join('')}
+  <div class="row">${vt('https://www.virustotal.com/gui/search/'+encodeURIComponent(normUrl(v)))}</div>
+  <p class="muted">Penilaian dari pola URL, tanpa membuka link. Pakai pengecekan reputasi untuk kepastian.</p></div>`})}},
+{id:'file',ic:'bug',t:'Cek File',d:'Analisis file di browser',init(r){
+ r.innerHTML=`<div class="card"><label class="drop"><input type="file" id="f" hidden>${icon('upload',36)}<br>Pilih file<br><small>Diproses lokal, file tidak diunggah ke mana pun</small></label></div><div id="out"></div>`;
+ r.querySelector('#f').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const out=r.querySelector('#out');out.innerHTML='<div class="card"><div class="load"></div></div>';
+  const buf=await f.slice(0,25e6).arrayBuffer(),u=new Uint8Array(buf);
+  const hx=async a=>[...new Uint8Array(await crypto.subtle.digest(a,buf))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const s256=await hx('SHA-256'),s1=await hx('SHA-1');
+  const head=[...u.slice(0,8)].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const M=[['4D5A','Executable Windows','exe dll scr sys'],['25504446','PDF','pdf'],['504B0304','ZIP / Office / APK / JAR','zip docx xlsx pptx apk jar odt'],['377ABCAF','7-Zip','7z'],['526172','RAR','rar'],['7F454C46','ELF Linux','elf so bin'],['89504E47','PNG','png'],['FFD8FF','JPEG','jpg jpeg'],['47494638','GIF','gif'],['D0CF11E0','Office lama / MSI','doc xls ppt msi'],['1F8B','GZIP','gz tgz']];
+  const det=M.find(m=>head.startsWith(m[0])),ext=(f.name.split('.').pop()||'').toLowerCase(),F=[];
+  if(det)F.push(det[2].split(' ').includes(ext)?['good','Tipe sesuai ekstensi: '+det[1]]:['bad','Isi file adalah '+det[1]+' tapi ekstensinya .'+ext]);
+  else F.push(['warn','Tipe file tidak dikenali dari isinya']);
+  if(/\.(exe|scr|bat|cmd|ps1|vbs|js|jar|msi|apk|lnk|hta|com|pif|dll|iso)$/i.test(f.name))F.push(['warn','Ekstensi file bisa dieksekusi']);
+  if(/\.\w+\.(exe|scr|bat|cmd|vbs|js|lnk|hta)$/i.test(f.name))F.push(['bad','Ekstensi ganda (menyamar sebagai file biasa)']);
+  if(/[\u202E]/.test(f.name))F.push(['bad','Nama file memakai karakter pembalik teks (RTL)']);
+  const smp=u.slice(0,1e6),cnt=new Array(256).fill(0);smp.forEach(b=>cnt[b]++);
+  const ent=-cnt.reduce((a,c)=>c?a+c/smp.length*Math.log2(c/smp.length):a,0);
+  if(ent>7.5&&!/zip|jpe?g|png|gz|7z|rar|docx|xlsx|pptx|apk|jar|mp4|mp3/.test(ext))F.push(['warn','Entropi tinggi ('+ent.toFixed(2)+'): kemungkinan terkompres, terenkripsi, atau di-pack']);
+  const txt=new TextDecoder('latin1').decode(u.slice(0,2e6));
+  const P=['powershell','cmd.exe','WScript.Shell','eval(','base64_decode','CreateRemoteThread','VirtualAlloc','AutoOpen','Auto_Open','/JavaScript','/OpenAction','/Launch','vbaProject','mshta','certutil','FromBase64String','Invoke-Expression','DownloadString'];
+  const hit=P.filter(p=>txt.toLowerCase().includes(p.toLowerCase()));
+  if(hit.length)F.push(['warn','Teks mencurigakan ditemukan: '+hit.join(', ')]);
+  const urls=[...new Set(txt.match(/https?:\/\/[\w./?=&%#:-]{6,}/g)||[])].slice(0,8);
+  if(F.every(x=>x[0]=='good'))F.push(['good','Tidak ada indikator mencurigakan sederhana']);
+  out.innerHTML=`<div class="card"><h3>${esc(f.name)}</h3>${kv([['Ukuran',(f.size/1024).toFixed(1)+' KB'+(f.size>25e6?' (hash dari 25 MB pertama)':'')],['SHA-256',s256],['SHA-1',s1],['Entropi',ent.toFixed(2)]])}<div class="row"><button class="tonal" onclick="copyTxt('${s256}')">Salin SHA-256</button>${vt('https://www.virustotal.com/gui/file/'+s256)}</div></div>
+  <div class="card"><h3>Temuan</h3>${F.map(x=>flag(...x)).join('')}${urls.length?'<p class="muted">URL di dalam file:</p><pre>'+esc(urls.join('\n'))+'</pre>':''}</div>
+  <p class="muted">Analisis statis sederhana, bukan antivirus. Hasil bersih tidak menjamin file aman.</p>`;
+ }}},
+{id:'hdr',ic:'list',t:'Header HTTP',d:'Status dan header keamanan situs',init(r){
+ single(r,{ph:'URL situs, mis. example.com',btn:'Cek header'},async v=>{
+  const j=await api('headers',normUrl(v)),H=j.headers;
+  const S=[['strict-transport-security','HSTS'],['content-security-policy','CSP'],['x-frame-options','X-Frame-Options'],['x-content-type-options','X-Content-Type-Options'],['referrer-policy','Referrer-Policy']];
+  return `<div class="card"><h3>Status ${j.status}</h3>${S.map(s=>`<span class="chip ${H[s[0]]?'good':'warn'}">${s[1]}${H[s[0]]?'':' tidak ada'}</span>`).join('')}</div>
+  <div class="card"><h3>Semua header</h3>${kv(Object.entries(H))}</div>`})}},
+{id:'enc',ic:'code',t:'Encoder',d:'Base64, URL, dan Hex',init(r){
+ r.innerHTML=`<div class="card"><textarea id="in" rows="5" placeholder="Teks masukan"></textarea><div class="row"><select id="m"><option value="b64e">Base64 encode</option><option value="b64d">Base64 decode</option><option value="ue">URL encode</option><option value="ud">URL decode</option><option value="he">Hex encode</option><option value="hd">Hex decode</option></select></div><div class="row"><button class="fill" id="go">Ubah</button><button class="tonal" id="cp">Salin hasil</button></div></div><div class="card"><pre id="o"></pre></div>`;
+ const E=new TextEncoder(),D=new TextDecoder();
+ const F={b64e:s=>btoa(String.fromCharCode(...E.encode(s))),b64d:s=>D.decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))),ue:encodeURIComponent,ud:decodeURIComponent,he:s=>[...E.encode(s)].map(b=>b.toString(16).padStart(2,'0')).join(''),hd:s=>D.decode(Uint8Array.from(s.replace(/\s/g,'').match(/../g)||[],h=>parseInt(h,16)))};
+ r.querySelector('#go').onclick=()=>{try{r.querySelector('#o').textContent=F[r.querySelector('#m').value](r.querySelector('#in').value)}catch{r.querySelector('#o').textContent='Masukan tidak valid untuk mode ini.'}};
+ r.querySelector('#cp').onclick=()=>copyTxt(r.querySelector('#o').textContent)}},
+{id:'hash',ic:'tag',t:'Hash Teks',d:'SHA-1, SHA-256, SHA-512',init(r){
+ single(r,{ph:'Teks yang ingin di-hash',btn:'Buat hash',multi:1,rows:4},async v=>{
+  const b=new TextEncoder().encode(v),rows=[];
+  for(const a of ['SHA-1','SHA-256','SHA-384','SHA-512'])rows.push([a,[...new Uint8Array(await crypto.subtle.digest(a,b))].map(x=>x.toString(16).padStart(2,'0')).join('')]);
+  return `<div class="card">${kv(rows)}</div>`})}},
+{id:'pw',ic:'key',t:'Password',d:'Pembuat kata sandi acak',init(r){
+ r.innerHTML=`<div class="card"><p class="v" id="len">Panjang: 16</p><input type="range" id="n" min="8" max="64" value="16" style="width:100%;accent-color:var(--p)"><label class="k"><input type="checkbox" id="u" checked>Huruf besar</label><label class="k"><input type="checkbox" id="d" checked>Angka</label><label class="k"><input type="checkbox" id="s" checked>Simbol</label><div class="row"><button class="fill" id="go">Buat</button><button class="tonal" id="cp">Salin</button></div></div><div class="card"><pre id="o" style="font-size:18px"></pre></div>`;
+ const q=s=>r.querySelector(s),gen=()=>{let c='abcdefghijklmnopqrstuvwxyz';if(q('#u').checked)c+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';if(q('#d').checked)c+='0123456789';if(q('#s').checked)c+='!@#$%^&*()-_=+[]{};:,.?';const a=new Uint32Array(+q('#n').value);crypto.getRandomValues(a);q('#o').textContent=[...a].map(x=>c[x%c.length]).join('');q('#len').textContent='Panjang: '+q('#n').value};
+ q('#n').oninput=gen;q('#go').onclick=gen;q('#cp').onclick=()=>copyTxt(q('#o').textContent);gen()}}
+];
+
+/* ===== Ikon SVG ===== */
+const I={
+link:'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
+doc:'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
+pin:'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z',
+dns:'M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zM7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1zM7 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z',
+mail:'M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z',
+shield:'M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z',
+bug:'M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z',
+list:'M19 5v14H5V5h14m1.1-2H3.9c-.5 0-.9.4-.9.9v16.2c0 .4.4.9.9.9h16.2c.4 0 .9-.5.9-.9V3.9c0-.5-.5-.9-.9-.9zM11 7h6v2h-6V7zm0 4h6v2h-6v-2zm0 4h6v2h-6v-2zM7 7h2v2H7V7zm0 4h2v2H7v-2zm0 4h2v2H7v-2z',
+code:'M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z',
+tag:'M20 10V8h-4V4h-2v4h-4V4H8v4H4v2h4v4H4v2h4v4h2v-4h4v4h2v-4h4v-2h-4v-4h4zm-6 4h-4v-4h4v4z',
+key:'M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z',
+back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+mode:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18V4c4.41 0 8 3.59 8 8s-3.59 8-8 8z',
+upload:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11 8 15.01z',
+logo:'M13 13v8h8v-8h-8zM3 21h8v-8H3v8zM3 3v8h8V3H3zm13.66-1.31L11 7.34 16.66 13l5.66-5.66-5.66-5.65z'};
+const icon=(n,z=26)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="currentColor" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+$('#back').innerHTML=icon('back',24);$('#mode').innerHTML=icon('mode',24);$('#lg').innerHTML=icon('logo',30);
+/* Ripple Material */
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tc,.fill,.tonal,.ib,.drop');if(!t)return;const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement('span');s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;t.appendChild(s);s.onanimationend=()=>s.remove()});
+
+/* ===== Router ===== */
+function route(){
+ const id=location.hash.slice(1),t=T.find(x=>x.id==id),app=$('#app');
+ $('#back').hidden=!t;$('#lg').hidden=!!t;$('#ttl').textContent=t?t.t:'Serba Tool';
+ if(!t){
+  app.innerHTML=`<div class="sw"><span>Warna</span>${seeds.map(h=>`<button class="dot ${h==hue?'on':''}" data-h="${h}" style="background:hsl(${h} 60% 50%)" aria-label="Warna ${h}"></button>`).join('')}</div><div class="grid">${T.map(x=>`<button class="tc" data-id="${x.id}" style="--i:${T.indexOf(x)}"><div class="ic">${icon(x.ic)}</div><b>${x.t}</b><small>${x.d}</small></button>`).join('')}</div>`;
+  app.querySelectorAll('.tc').forEach(b=>b.onclick=()=>location.hash=b.dataset.id);
+  app.querySelectorAll('.dot').forEach(b=>b.onclick=()=>{hue=+b.dataset.h;localStorage.setItem('hue',hue);theme();route()});
+ }else{app.innerHTML='';t.init(app)}
+ scrollTo(0,0);
+ app.classList.remove('fwd','bck');void app.offsetWidth;app.classList.add(t?'fwd':'bck');
+}
+$('#back').onclick=()=>location.hash='';
+addEventListener('hashchange',route);
+theme();route();
+</script>
+</body>
+</html>
